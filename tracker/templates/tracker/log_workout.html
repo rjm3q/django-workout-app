@@ -1,0 +1,52 @@
+<form method="post" id="workout-form">
+    {% csrf_token %}
+    <h3>1. Workout Details</h3>
+    {{ form.as_p }}
+
+    <h3>2. Select Exercise</h3>
+    <select name="exercise" class="form-control">
+        {% for ex in exercises %}
+            <option value="{{ ex.id }}">{{ ex.name }} ({{ ex.get_muscle_group_display }})</option>
+        {% endfor %}
+    </select>
+
+    <h3>3. Sets</h3>
+    <div id="set-form-list">
+        {{ set_formset.management_form }}
+        {% for s_form in set_formset %}
+            <div class="set-form-row">
+                {{ s_form.weight.label }}: {{ s_form.weight }} 
+                {{ s_form.reps.label }}: {{ s_form.reps }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div id="empty-form" style="display:none;">
+        <div class="set-form-row">
+            {{ set_formset.empty_form.weight.label }}: {{ set_formset.empty_form.weight }}
+            {{ set_formset.empty_form.reps.label }}: {{ set_formset.empty_form.reps }}
+        </div>
+    </div>
+
+    <button type="button" id="add-set-btn">+ Add Set</button>
+    <hr>
+    <button type="submit">Save Workout</button>
+</form>
+
+<script>
+    const addBtn = document.getElementById('add-set-btn');
+    const totalForms = document.getElementById('id_sets-TOTAL_FORMS'); // Created by management_form
+
+    addBtn.addEventListener('click', () => {
+        const currentFormCount = parseInt(totalForms.value);
+        const container = document.getElementById('set-form-list');
+        const copyEmptyForm = document.getElementById('empty-form').cloneNode(true);
+        
+        copyEmptyForm.style.display = 'block';
+        // Update the index of the new form (e.g., sets-0-weight becomes sets-1-weight)
+        copyEmptyForm.innerHTML = copyEmptyForm.innerHTML.replace(/__prefix__/g, currentFormCount);
+        
+        container.appendChild(copyEmptyForm);
+        totalForms.setAttribute('value', currentFormCount + 1);
+    });
+</script>

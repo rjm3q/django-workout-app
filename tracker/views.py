@@ -1,6 +1,26 @@
 from django.shortcuts import render, redirect
 from .forms import WorkoutForm, SetFormSet
 from .models import LoggedExercise, Exercise
+from .utils import get_muscle_volume_data  # Import the logic here
+import plotly.express as px
+
+def dashboard(request):
+    # Fetch the calculated stats
+    stats = get_muscle_volume_data(request.user)
+    
+    if stats is not None:
+        # Create a Plotly Chart
+        fig = px.bar(
+            x=stats.index, 
+            y=stats.values, 
+            labels={'x': 'Muscle Group', 'y': 'Total Volume (lbs)'},
+            title="Volume by Muscle Group"
+        )
+        chart_html = fig.to_html(full_html=False)
+    else:
+        chart_html = "<p>No workout data found. Go lift something!</p>"
+
+    return render(request, 'gym/dashboard.html', {'chart': chart_html})
 
 def log_workout(request):
     if request.method == 'POST':

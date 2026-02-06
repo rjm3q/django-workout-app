@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import environ
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,6 +29,18 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+# env file security
+env = environ.Env(DEBUG=(bool, False))
+# Read the .env file
+environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
+
+DEBUG = env('DEBUG')
+SECRET_KEY = env('SECRET_KEY')
+
+DATABASES = {
+    # This automatically parses the DATABASE_URL from your .env
+    'default': env.db(),
+}
 
 # Application definition
 
