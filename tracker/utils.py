@@ -1,5 +1,6 @@
 import pandas as pd
-from .models import Set
+from django.db.models import Max
+from .models import Set, LoggedExercise
 
 def get_muscle_volume_data(user):
     # 1. Pull raw data from Postgres via the Django ORM
@@ -23,3 +24,12 @@ def get_muscle_volume_data(user):
     stats = df.groupby('logged_exercise__exercise__muscle_group')['volume'].sum()
     
     return stats
+
+
+def get_user_prs(user):
+    # Returns the max weight for every exercise the user has done
+    prs = Set.objects.filter(logged_exercise__workout__user=user) \
+        .values('logged_exercise__exercise__name') \
+        .annotate(max_weight=Max('weight')) \
+        .order_by('-max_weight')
+    return prs
